@@ -11,6 +11,7 @@ public class Day6Solution {
     private char[][] mapa;
     private final int DIMENSION;
     private int xGuardia, yGuardia;
+    private int xInicial, yInicial;
     private int[][] movimientos = {
             {-1, 0}, // Arriba
             {0, 1}, // Derecha
@@ -24,6 +25,84 @@ public class Day6Solution {
 
         leerInput(nombreInput);
         buscarPosGuardia();
+        xInicial = xGuardia;
+        yInicial = yGuardia;
+    }
+
+    public int resolverParte2(){
+        Set<String> candidatos = recorrido();
+        candidatos.remove(xInicial + "," + yInicial);
+        int bucles = 0;
+
+        for(String candidato : candidatos){
+            String[] partes = candidato.split(",");
+            int x = Integer.parseInt(partes[0]);
+            int y = Integer.parseInt(partes[1]);
+
+            mapa[x][y] = '#';
+
+            if(quedaEnBucle()){
+                bucles++;
+            }
+
+            mapa[x][y] = '.';
+        }
+
+        return bucles;
+    }
+
+    private Set<String> recorrido(){
+        Set<String> visitadas = new HashSet<>();
+        int x = xInicial;
+        int y = yInicial;
+        int direccion = 0;
+        visitadas.add(x + "," + y);
+
+        while(true){
+            int xSiguiente = x + movimientos[direccion][0];
+            int ySiguiente = y + movimientos[direccion][1];
+
+            if(xSiguiente < 0 || ySiguiente < 0 || xSiguiente >= DIMENSION || ySiguiente >= DIMENSION){
+                return visitadas;
+            }
+
+            if(mapa[xSiguiente][ySiguiente] == '#'){
+                direccion = (direccion + 1) % 4;
+            }else{
+                x = xSiguiente;
+                y = ySiguiente;
+                visitadas.add(x + "," + y);
+            }
+        }
+    }
+
+    private boolean quedaEnBucle(){
+        boolean[][][] estados = new boolean[DIMENSION][DIMENSION][4];
+        int x = xInicial;
+        int y = yInicial;
+        int direccion = 0;
+
+        while(true){
+            if(estados[x][y][direccion]){
+                return true;
+            }
+
+            estados[x][y][direccion] = true;
+
+            int xSiguiente = x + movimientos[direccion][0];
+            int ySiguiente = y + movimientos[direccion][1];
+
+            if(xSiguiente < 0 || ySiguiente < 0 || xSiguiente >= DIMENSION || ySiguiente >= DIMENSION){
+                return false;
+            }
+
+            if(mapa[xSiguiente][ySiguiente] == '#'){
+                direccion = (direccion + 1) % 4;
+            }else{
+                x = xSiguiente;
+                y = ySiguiente;
+            }
+        }
     }
 
     public int resolverParte1(){
